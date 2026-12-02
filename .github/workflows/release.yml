@@ -1,6 +1,8 @@
 name: Build and publish Nexora update
 
 on:
+  release:
+    types: [published]
   push:
     tags:
       - "v*"
