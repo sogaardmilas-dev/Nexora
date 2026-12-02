@@ -113,7 +113,23 @@ async function selectServer(server) {
     state.channels = [created];
   }
   renderChannels();
+  await loadServerMembers(server.id);
   await selectChannel(state.channels[0]);
+}
+async function loadServerMembers(serverId) {
+  const target = $('memberList');
+  target.innerHTML = '<p class="social-empty">Loading members…</p>';
+  const { data, error } = await supabase.from('server_members').select('user_id,role').eq('server_id', serverId);
+  if (error) { target.textContent = error.message; return; }
+  const ids = [...new Set((data || []).map(row => row.user_id))];
+  if (!ids.length) { target.innerHTML = '<p class="social-empty">No members yet.</p>'; return; }
+  const profiles = await supabase.from('profiles').select('id,username').in('id', ids);
+  if (profiles.error) { target.textContent = profiles.error.message; return; }
+  const names = Object.fromEntries((profiles.data || []).map(profile => [profile.id, profile.username]));
+  target.innerHTML = (data || []).map(member => {
+    const name = names[member.user_id] || 'Member';
+    return '<div class="member-row"><div class="avatar">' + safe(initials(name)) + '</div><span>' + safe(name) + '</span></div>';
+  }).join('');
 }
 function renderChannels() {
   $('channelList').innerHTML = state.channels.map(channel => '<button class="channel-row ' + (state.channel?.id === channel.id ? 'active' : '') + '" data-channel="' + safe(channel.id) + '"><span>#</span>' + safe(channel.name) + '</button>').join('');
