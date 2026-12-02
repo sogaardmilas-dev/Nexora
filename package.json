@@ -1,6 +1,6 @@
 {
   "name": "nexora-online",
-  "version": "2.2.0",
+  "version": "2.2.1",
   "description": "Nexora - online community chat for Windows",
   "author": "Nexora",
   "main": "main.js",
@@ -20,16 +20,45 @@
   "build": {
     "appId": "com.nexora.desktop",
     "productName": "Nexora",
-    "directories": { "output": "dist" },
-    "files": ["**/*", "!dist/**/*", "!node_modules/.cache/**/*"],
-    "publish": [{ "provider": "github", "owner": "sogaardmilas-dev", "repo": "Nexora" }],
-    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "sogaardmilas-dev",
+        "repo": "Nexora"
+      }
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Nexora"
-    }
+    },
+    "protocols": [
+      {
+        "name": "Nexora Authentication",
+        "schemes": [
+          "nexora"
+        ]
+      }
+    ]
   }
 }
