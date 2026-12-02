@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self' https://*.supabase.co https://esm.sh; connect-src 'self' https://*.supabase.co wss://*.supabase.co https://esm.sh; style-src 'self' 'unsafe-inline'; script-src 'self' https://esm.sh; img-src 'self' data: https:; font-src 'self' data:;">
+  <title>Nexora</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="authView" class="auth-screen">
+    <div class="auth-card">
+      <div class="brand-mark">N</div>
+      <p class="eyebrow">YOUR COMMUNITY, YOUR SPACE</p>
+      <h1>Welcome to Nexora</h1>
+      <p class="muted">Talk, share and build communities together.</p>
+      <div class="tabs">
+        <button id="loginTab" class="tab active" type="button">Log in</button>
+        <button id="signupTab" class="tab" type="button">Create account</button>
+      </div>
+      <form id="authForm">
+        <label for="email">Email</label>
+        <input id="email" type="email" placeholder="you@example.com" required maxlength="254">
+        <label for="password">Password</label>
+        <input id="password" type="password" placeholder="At least 8 characters" required minlength="8" maxlength="128">
+        <button class="primary full" id="authSubmit" type="submit">Log in</button>
+      </form>
+      <p id="authMessage" class="status" role="status"></p>
+      <small>Keep your password private. Nexora support will never ask for it.</small>
+    </div>
+  </section>
+
+  <section id="appView" class="app hidden">
+    <aside class="server-rail">
+      <button class="rail-logo selected" title="Nexora home">N</button>
+      <div class="rail-divider"></div>
+      <div id="serverList" class="server-list"></div>
+      <button id="addServer" class="rail-add" title="Create a server">+</button>
+      <div class="rail-spacer"></div>
+      <button id="railProfile" class="rail-profile" title="Your profile">U</button>
+    </aside>
+
+    <aside class="sidebar">
+      <header class="workspace">
+        <div><span class="eyebrow">WORKSPACE</span><strong id="serverName">Nexora</strong></div>
+        <button id="serverMenu" class="icon-button" title="Server options">⌄</button>
+      </header>
+      <div class="sidebar-scroll">
+        <div class="section-heading"><span>TEXT CHANNELS</span><button id="addChannel" title="Create channel">+</button></div>
+        <div id="channelList" class="channel-list"></div>
+        <div class="section-heading"><span>VOICE CHANNELS</span></div>
+        <div class="voice-placeholder"><span>◖</span> Voice rooms coming soon</div>
+        <div class="section-heading friends-heading"><span>DIRECT MESSAGES</span><button id="newDm" title="New message">+</button></div>
+        <div id="dmList" class="channel-list"></div>
+      </div>
+      <footer class="user-panel">
+        <div id="myAvatar" class="avatar">U</div>
+        <div class="user-meta"><strong id="myName">User</strong><small>Online</small></div>
+        <button id="profileButton" class="icon-button" title="Profile">⚙</button>
+        <button id="logout" class="icon-button" title="Log out">↪</button>
+      </footer>
+    </aside>
+
+    <main class="chat">
+      <header class="chat-header">
+        <div class="chat-title"><span id="channelSymbol">#</span><strong id="channelName">general</strong><span class="header-topic" id="channelTopic">Welcome to your community.</span></div>
+        <div class="header-actions">
+          <button id="membersToggle" class="icon-button" title="Members">♙</button>
+          <button id="searchButton" class="icon-button" title="Search">⌕</button>
+          <button id="updateButton" class="update-button">Check updates</button>
+        </div>
+      </header>
+      <section id="messages" class="messages">
+        <div id="welcome" class="welcome"><div class="welcome-icon">#</div><h2>Welcome to Nexora</h2><p>Select a channel and start the conversation.</p></div>
+        <div id="messageList"></div>
+      </section>
+      <form id="messageForm" class="composer">
+        <button type="button" class="attach-button" id="attachButton" title="Attachments coming soon">＋</button>
+        <input id="messageInput" placeholder="Message #general" maxlength="2000" autocomplete="off">
+        <button class="send-button" type="submit" aria-label="Send message">➤</button>
+      </form>
+      <div id="toast" class="toast" role="status"></div>
+    </main>
+
+    <aside id="membersPanel" class="members-panel">
+      <div class="members-title">MEMBERS</div>
+      <div id="memberList" class="member-list"></div>
+    </aside>
+  </section>
+  <script type="module" src="renderer.js"></script>
+</body>
+</html>
