@@ -1,5 +1,6 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 import { SUPABASE_URL, SUPABASE_ANON_KEY } from './config.js';
+import { initSocial } from './social.js';
 
 const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
   auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: false }
@@ -17,6 +18,8 @@ function toast(message) {
   clearTimeout(toast.timer);
   toast.timer = setTimeout(() => node.classList.remove('visible'), 2800);
 }
+initSocial({ supabase, state, toast, safe, initials });
+
 function showAuth(message = '') {
   $('authView').classList.remove('hidden');
   $('appView').classList.add('hidden');
