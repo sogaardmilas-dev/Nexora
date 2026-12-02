@@ -44,4 +44,8 @@ The installer is written to `dist/`.
 
 ## Current scope
 
-This repository currently provides account sign-in/sign-up, email-confirmation deep-link handling, server creation/listing, text-channel creation, realtime text messages, profile display-name editing, and an updater check UI. Voice/video, file uploads, role management, moderation, friend requests, and direct messages are not implemented yet.
+This repository currently provides account sign-in/sign-up, email-confirmation deep-link handling, server creation/listing, text-channel creation, realtime text messages, profile display-name editing, updater checks, server member lists, friend requests, friend lists, and one-to-one direct messages. Voice/video, file uploads, role management, and moderation still require additional implementation and configuration.
+
+### Social messaging database update
+
+The migration `supabase/migrations/20261202_secure_dm_creation.sql` installs a checked `create_dm_conversation(uuid)` function and removes direct client-side DM conversation/participant inserts. The app only allows starting DMs with existing friends. The migration has also been applied to the connected Supabase project.
