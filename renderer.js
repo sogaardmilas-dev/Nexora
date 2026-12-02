@@ -45,7 +45,7 @@ $('authForm').addEventListener('submit', async event => {
   $('authMessage').textContent = state.signup ? 'Creating account…' : 'Logging in…';
   try {
     const result = state.signup
-      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: 'https://localhost.invalid' } })
+      ? await supabase.auth.signUp({ email, password, options: { emailRedirectTo: 'nexora://auth/callback' } })
       : await supabase.auth.signInWithPassword({ email, password });
     if (result.error) throw result.error;
     if (state.signup && !result.data.session) {
@@ -200,7 +200,26 @@ $('serverMenu').addEventListener('click', () => toast('Server settings are comin
 $('railProfile').addEventListener('click', () => $('profileButton').click());
 $('attachButton').addEventListener('click', () => toast('File sharing is coming in a later module.'));
 
+async function completeAuthDeepLink(url) {
+  try {
+    const parsed = new URL(url);
+    const params = new URLSearchParams(parsed.hash.replace(/^#/, ''));
+    const access_token = params.get('access_token');
+    const refresh_token = params.get('refresh_token');
+    if (!access_token || !refresh_token) {
+      toast('The confirmation link is incomplete. Request a new email and try again.');
+      return;
+    }
+    const { data, error } = await supabase.auth.setSession({ access_token, refresh_token });
+    if (error) throw error;
+    if (data.user) await startApp(data.user);
+  } catch (error) {
+    toast('Could not confirm sign-in: ' + (error.message || 'Invalid link'));
+  }
+}
+
 if (window.nexoraDesktop) {
+  window.nexoraDesktop.onAuthCallback(url => completeAuthDeepLink(url));
   $('updateButton').addEventListener('click', async () => {
     $('updateButton').disabled = true;
     $('updateButton').textContent = 'Checking…';
