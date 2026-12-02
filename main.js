@@ -3,6 +3,17 @@ const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
+let pendingAuthUrl = null;
+
+function handleAuthUrl(url) {
+  if (!url || !url.startsWith('nexora://')) return;
+  pendingAuthUrl = url;
+  if (mainWindow && !mainWindow.isDestroyed()) {
+    mainWindow.webContents.send('auth-callback', url);
+    if (mainWindow.isMinimized()) mainWindow.restore();
+    mainWindow.focus();
+  }
+}
 
 function sendUpdateStatus(status, detail = '') {
   if (mainWindow && !mainWindow.isDestroyed()) {
@@ -35,8 +46,30 @@ function createWindow() {
   mainWindow.on('closed', () => { mainWindow = null; });
 }
 
+const gotLock = app.requestSingleInstanceLock();
+if (!gotLock) {
+  app.quit();
+} else {
+  app.on('second-instance', (_event, argv) => {
+    const authUrl = argv.find(arg => arg.startsWith('nexora://'));
+    if (authUrl) handleAuthUrl(authUrl);
+    if (mainWindow) {
+      if (mainWindow.isMinimized()) mainWindow.restore();
+      mainWindow.focus();
+    }
+  });
+  app.on('open-url', (event, url) => {
+    event.preventDefault();
+    handleAuthUrl(url);
+  });
+}
+
 app.whenReady().then(() => {
+  app.setAsDefaultProtocolClient('nexora');
   createWindow();
+  const startupAuthUrl = process.argv.find(arg => arg.startsWith('nexora://'));
+  if (startupAuthUrl) handleAuthUrl(startupAuthUrl);
+  if (pendingAuthUrl) handleAuthUrl(pendingAuthUrl);
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('checking-for-update', () => sendUpdateStatus('checking'));
