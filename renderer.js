@@ -6,7 +6,7 @@ const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
 });
 
 const $ = id => document.getElementById(id);
-const state = { user: null, profile: null, servers: [], server: null, channels: [], channel: null, messages: [], realtime: null, signup: false };
+const state = { user: null, profile: null, servers: [], server: null, channels: [], channel: null, messages: [], realtime: null, profileNames: {}, signup: false };
 const safe = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const initials = value => (String(value || 'U').trim()[0] || 'U').toUpperCase();
 
@@ -124,9 +124,16 @@ async function selectChannel(channel) {
   $('messageInput').placeholder = 'Message #' + channel.name;
   renderChannels();
   if (state.realtime) await supabase.removeChannel(state.realtime);
-  const { data, error } = await supabase.from('messages').select('id,user_id,content,created_at,profiles(username)').eq('channel_id', channel.id).order('created_at', { ascending: true }).limit(100);
+  const { data, error } = await supabase.from('messages').select('id,user_id,content,created_at').eq('channel_id', channel.id).order('created_at', { ascending: true }).limit(100);
   if (error) { toast('Could not load messages: ' + error.message); return; }
   state.messages = data || [];
+  const userIds = [...new Set(state.messages.map(message => message.user_id).filter(Boolean))];
+  if (userIds.length) {
+    const profiles = await supabase.from('profiles').select('id,username').in('id', userIds);
+    state.profileNames = Object.fromEntries((profiles.data || []).map(profile => [profile.id, profile.username]));
+  } else {
+    state.profileNames = {};
+  }
   renderMessages();
   state.realtime = supabase.channel('channel-' + channel.id)
     .on('postgres_changes', { event: 'INSERT', schema: 'public', table: 'messages', filter: 'channel_id=eq.' + channel.id }, payload => {
@@ -139,7 +146,7 @@ async function selectChannel(channel) {
 function renderMessages() {
   $('welcome').classList.toggle('hidden', state.messages.length > 0);
   $('messageList').innerHTML = state.messages.map(message => {
-    const name = message.profiles?.username || (message.user_id === state.user.id ? state.profile?.username : 'Member') || 'Member';
+    const name = state.profileNames[message.user_id] || (message.user_id === state.user.id ? state.profile?.username : 'Member') || 'Member';
     const date = new Date(message.created_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
     return '<article class="message"><div class="message-avatar">' + safe(initials(name)) + '</div><div class="message-body"><div class="message-meta"><strong>' + safe(name) + '</strong><time>' + safe(date) + '</time></div><p>' + safe(message.content) + '</p></div></article>';
   }).join('');
