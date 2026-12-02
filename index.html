@@ -87,6 +87,18 @@
       <div id="memberList" class="member-list"></div>
     </aside>
   </section>
+  <dialog id="socialDialog" class="social-dialog">
+    <div class="social-dialog-head"><div><p class="eyebrow">NEXORA SOCIAL</p><h2>Friends & messages</h2></div><button id="socialClose" class="icon-button" aria-label="Close">✕</button></div>
+    <div class="social-layout">
+      <section class="social-main">
+        <div class="social-add"><input id="friendUsername" placeholder="Enter exact username" maxlength="32"><button id="sendFriendRequest" class="primary">Add friend</button></div>
+        <h3>Friends</h3><div id="socialFriends" class="social-list"></div>
+        <h3>Incoming requests</h3><div id="incomingRequests" class="social-list"></div>
+        <h3>Sent requests</h3><div id="outgoingRequests" class="social-list"></div>
+      </section>
+      <section id="dmArea" class="dm-area hidden"><h3 id="dmTitle">Direct message</h3><div id="dmMessages" class="dm-messages"></div><form id="dmForm" class="dm-compose"><input id="dmInput" placeholder="Write a message…" maxlength="2000"><button class="primary" type="submit">Send</button></form></section>
+    </div>
+  </dialog>
   <script type="module" src="renderer.js"></script>
 </body>
 </html>
