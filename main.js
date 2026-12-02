@@ -3,11 +3,9 @@ const path = require('path');
 const { autoUpdater } = require('electron-updater');
 
 let mainWindow;
-let pendingAuthUrl = null;
 
 function handleAuthUrl(url) {
   if (!url || !url.startsWith('nexora://')) return;
-  pendingAuthUrl = url;
   if (mainWindow && !mainWindow.isDestroyed()) {
     const deliver = () => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('auth-callback', url);
     if (mainWindow.webContents.isLoading()) mainWindow.webContents.once('did-finish-load', deliver);
@@ -72,7 +70,6 @@ app.whenReady().then(() => {
   createWindow();
   const startupAuthUrl = process.argv.find(arg => arg.startsWith('nexora://'));
   if (startupAuthUrl) handleAuthUrl(startupAuthUrl);
-  if (pendingAuthUrl) handleAuthUrl(pendingAuthUrl);
   autoUpdater.autoDownload = true;
   autoUpdater.autoInstallOnAppQuit = true;
   autoUpdater.on('checking-for-update', () => sendUpdateStatus('checking'));
