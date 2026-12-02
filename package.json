@@ -1,0 +1,35 @@
+{
+  "name": "nexora-online",
+  "version": "2.2.0",
+  "description": "Nexora - online community chat for Windows",
+  "author": "Nexora",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis",
+    "build": "electron-builder --win nsis"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.57.0",
+    "electron-updater": "^6.6.2"
+  },
+  "devDependencies": {
+    "electron": "^39.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "appId": "com.nexora.desktop",
+    "productName": "Nexora",
+    "directories": { "output": "dist" },
+    "files": ["**/*", "!dist/**/*", "!node_modules/.cache/**/*"],
+    "publish": [{ "provider": "github", "owner": "sogaardmilas-dev", "repo": "Nexora" }],
+    "win": { "target": [{ "target": "nsis", "arch": ["x64"] }] },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Nexora"
+    }
+  }
+}
