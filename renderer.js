@@ -203,7 +203,6 @@ $('profileButton').addEventListener('click', async () => {
   $('myAvatar').textContent = initials(data.username);
   toast('Profile updated');
 });
-$('newDm').addEventListener('click', () => toast('Friends and direct messages are the next module.'));
 $('membersToggle').addEventListener('click', () => $('membersPanel').classList.toggle('collapsed'));
 $('searchButton').addEventListener('click', () => toast('Message search is coming in a later module.'));
 $('serverMenu').addEventListener('click', () => toast('Server settings are coming in a later module.'));
