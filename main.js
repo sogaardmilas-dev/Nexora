@@ -9,7 +9,9 @@ function handleAuthUrl(url) {
   if (!url || !url.startsWith('nexora://')) return;
   pendingAuthUrl = url;
   if (mainWindow && !mainWindow.isDestroyed()) {
-    mainWindow.webContents.send('auth-callback', url);
+    const deliver = () => mainWindow && !mainWindow.isDestroyed() && mainWindow.webContents.send('auth-callback', url);
+    if (mainWindow.webContents.isLoading()) mainWindow.webContents.once('did-finish-load', deliver);
+    else deliver();
     if (mainWindow.isMinimized()) mainWindow.restore();
     mainWindow.focus();
   }
@@ -65,6 +67,7 @@ if (!gotLock) {
 }
 
 app.whenReady().then(() => {
+  if (!gotLock) return;
   app.setAsDefaultProtocolClient('nexora');
   createWindow();
   const startupAuthUrl = process.argv.find(arg => arg.startsWith('nexora://'));
