@@ -2,6 +2,10 @@ const { contextBridge, ipcRenderer } = require('electron');
 
 contextBridge.exposeInMainWorld('nexoraDesktop', {
   platform: process.platform,
+  onAuthCallback: (callback) => {
+    ipcRenderer.removeAllListeners('auth-callback');
+    ipcRenderer.on('auth-callback', (_event, url) => callback(url));
+  },
   checkForUpdates: () => ipcRenderer.invoke('check-for-updates'),
   installUpdate: () => ipcRenderer.invoke('install-update'),
   onUpdateStatus: (callback) => {
