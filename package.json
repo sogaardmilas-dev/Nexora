@@ -20,15 +20,30 @@
   "build": {
     "appId": "com.nexora.desktop",
     "productName": "Nexora",
-    "directories": { "output": "dist" },
-    "files": ["**/*", "!dist/**/*", "!node_modules/.cache/**/*"],
-    "publish": [{
-      "provider": "github",
-      "owner": "sogaardmilas-dev",
-      "repo": "Nexora"
-    }],
+    "directories": {
+      "output": "dist"
+    },
+    "files": [
+      "**/*",
+      "!dist/**/*",
+      "!node_modules/.cache/**/*"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "sogaardmilas-dev",
+        "repo": "Nexora-Updates"
+      }
+    ],
     "win": {
-      "target": [{ "target": "nsis", "arch": ["x64"] }]
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -37,9 +52,13 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Nexora"
     },
-    "protocols": [{
-      "name": "Nexora Authentication",
-      "schemes": ["nexora"]
-    }]
+    "protocols": [
+      {
+        "name": "Nexora Authentication",
+        "schemes": [
+          "nexora"
+        ]
+      }
+    ]
   }
 }
