@@ -2,6 +2,11 @@ name: Build and publish Nexora update
 
 on:
   workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub release tag to upload the Windows installer to
+        required: true
+        default: v2.3.0
   release:
     types: [published]
   push:
@@ -29,9 +34,11 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
       - name: Publish updater files as GitHub Release
         uses: softprops/action-gh-release@v2
-        if: startsWith(github.ref, 'refs/tags/')
+        if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/') || github.event_name == 'release'
         with:
-          name: Nexora ${{ github.ref_name }}
+          tag_name: ${{ inputs.release_tag || github.ref_name }}
+          name: Nexora ${{ inputs.release_tag || github.ref_name }}
+          overwrite_files: true
           generate_release_notes: true
           files: |
             dist/*.exe
